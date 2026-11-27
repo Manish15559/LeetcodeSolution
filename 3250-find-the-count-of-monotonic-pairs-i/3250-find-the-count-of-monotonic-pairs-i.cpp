@@ -22,7 +22,8 @@ public:
     }
     int countOfPairs(vector<int>& nums) {
         int n = nums.size();
-        vector<vector<int>> dp(n, vector<int>(2001, -1));
+        vector<vector<int>> dp(n+1, vector<int>(51, -1));
+        
         return findTotalWays(0, 0, nums, dp);
     }
 };
