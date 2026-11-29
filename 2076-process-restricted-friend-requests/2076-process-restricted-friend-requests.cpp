@@ -34,40 +34,30 @@ public:
                                 vector<vector<int>>& requests) {
 
         DisJointSet* obj = new DisJointSet(n);
-        set<pair<int, int>> st;
-        for (auto restriction : restrictions) {
-            st.insert({restriction[0], restriction[1]});
-            st.insert({restriction[1], restriction[0]});
-        }
+
         vector<bool> ans;
         for (auto request : requests) {
             int node1 = request[0];
             int node2 = request[1];
-            if (st.find({node1, node2}) != st.end()) {
-                ans.push_back(false);
-                continue;
-            }
             int ultiParentNode1 = obj->findParent(node1);
             int ultiParentNode2 = obj->findParent(node2);
-            vector<int> node1Friends, node2Friends;
-            for (int node = 0; node < n; node++) {
-                int ultiParent = obj->findParent(node);
-                if (ultiParent == ultiParentNode1)
-                    node1Friends.push_back(node);
-                else if (ultiParent == ultiParentNode2)
-                    node2Friends.push_back(node);
+            if (ultiParentNode1 == ultiParentNode2) {
+                ans.push_back(true);
+                continue;
             }
             bool canFriend = true;
-            for (auto friend1 : node1Friends) {
-                for (auto friend2 : node2Friends) {
-                    if (st.find({friend1, friend2}) != st.end()) {
-                        canFriend = false;
-                        break;
-                    }
-                }
-                if (canFriend == false)
+            for (auto restriction : restrictions) {
+                int ultiParentRestrictionNode1 = obj->findParent(restriction[0]);
+                int ultiParentRestrictionNode2 = obj->findParent(restriction[1]);
+                if ((ultiParentRestrictionNode1 == ultiParentNode1 &&
+                     ultiParentRestrictionNode2 == ultiParentNode2) ||
+                    (ultiParentRestrictionNode2 == ultiParentNode1 &&
+                     ultiParentRestrictionNode1 == ultiParentNode2)) {
+                    canFriend = false;
                     break;
+                }
             }
+
             ans.push_back(canFriend);
             if (canFriend) {
                 obj->unionBySize(node1, node2);
