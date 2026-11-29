@@ -1,52 +1,52 @@
 class Node {
-    Node* links[26];
-    bool flag;
-
 public:
-    bool containKey(char ch) { return links[(ch - 'a')] != NULL; }
-    void put(char ch, Node* node) { links[(ch - 'a')] = node; }
-    Node* get(char ch) { return links[ch - 'a']; }
-    bool isEnd() { return flag; }
-    void setEnd() { flag = true; }
+    Node* links[26];
+    bool isEnd;
+    Node() {
+        for (int i = 0; i < 26; i++)
+            links[i] = NULL;
+        isEnd = false;
+    }
+    void put(char ch, Node* node) { links[ch - 'a'] = node; }
+    Node* nextNode(char ch) { return links[ch - 'a']; }
+    bool haveNextNode(char ch) { return links[ch - 'a'] != NULL; }
+    void setEnd() { isEnd = true; }
+    bool haveEnded() { return isEnd; }
 };
 
 class Trie {
 public:
-    Node* root;
-    Trie() { root = new Node(); }
+    Node *root;
+    Trie() {  root = new Node(); }
 
     void insert(string word) {
-        Node* curr = root;
+        Node* node = root;
         for (auto ch : word) {
-
-            if (!curr->containKey(ch)) {
-                curr->put(ch, new Node());
+            if (!node->haveNextNode(ch)) {
+                Node* newNode = new Node();
+                node->put(ch, newNode);
             }
-            curr = curr->get(ch);
+            node = node->nextNode(ch);
         }
-        curr->setEnd();
+        node->setEnd();
     }
 
     bool search(string word) {
-        Node* curr = root;
+        Node* node = root;
         for (auto ch : word) {
-
-            if (!curr->containKey(ch)) {
+            if (!node->haveNextNode(ch))
                 return false;
-            }
-            curr = curr->get(ch);
+            node = node->nextNode(ch);
         }
-        return curr->isEnd();
+        return node->haveEnded();
     }
 
     bool startsWith(string prefix) {
-        Node* curr = root;
+        Node* node = root;
         for (auto ch : prefix) {
-
-            if (!curr->containKey(ch)) {
+            if (!node->haveNextNode(ch))
                 return false;
-            }
-            curr = curr->get(ch);
+            node = node->nextNode(ch);
         }
         return true;
     }
