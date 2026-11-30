@@ -11,23 +11,18 @@
  */
 class Solution {
 public:
+    TreeNode *prev=NULL;
+    void traversal(TreeNode *node){
+        if(node==NULL) return ;
+        traversal(node->right);
+        traversal(node->left);
+        node->left=NULL;
+        node->right=prev;
+        prev=node;
+    }
     void flatten(TreeNode* root) {
-        TreeNode *curr=root;
-
-        while(curr){
-            
-            if(curr->left){
-
-                TreeNode *rightMost=curr->left;
-                while(rightMost->right) rightMost=rightMost->right;
-                rightMost->right=curr->right;
-                curr->right=curr->left;
-                curr->left=NULL;
-            }
-            curr=curr->right;
-
-
-        }
+        TreeNode *prev=NULL;
+        traversal(root);
         
     }
 };
